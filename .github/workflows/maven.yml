@@ -1,0 +1,46 @@
+# Nombre que aparecerá en GitHub Actions
+name: Java CI con Maven y JUnit 5
+
+# Define cuándo se ejecutará este workflow
+on:
+  # Se ejecuta en cada 'push' (al subir cambios)
+  push:
+    branches: [ main, master ]
+  # Y en cada 'pull_request' (solicitud de fusión)
+  pull_request:
+    branches: [ main, master ]
+
+# Define los trabajos (jobs) que se ejecutarán
+jobs:
+  build:
+
+    # El ambiente donde se ejecutará el job
+    runs-on: ubuntu-latest
+
+    # Pasos o tareas que ejecutará el job
+    steps:
+    # Paso 1: Checkout del código (descargar el repo)
+    - uses: actions/checkout@v4
+      with:
+         # Asegura que se descargue todo el historial, necesario para algunos features
+         fetch-depth: 0
+
+    # Paso 2: Configurar la versión de Java
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: maven
+
+    # Paso 3: Compilar, ejecutar tests e instalar artefactos
+    - name: Build with Maven and Run Tests
+      run: mvn -B clean install
+
+    # Opcional: Generar reporte de pruebas (requiere otro plugin Maven, pero es buena práctica)
+    # - name: Publish Test Report
+    #   if: always()
+    #   uses: actions/upload-artifact@v4
+    #   with:
+    #     name: test-results
+    #     path: target/surefire-reports
